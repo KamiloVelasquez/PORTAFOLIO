@@ -2,7 +2,7 @@ import express from 'express';
 
 const router = express.Router();
 const GITHUB_API = 'https://api.github.com';
-const GITHUB_USERNAME = process.env.GITHUB_USERNAME || 'kamilovelasquez';
+const GITHUB_USERNAME = process.env.GITHUB_USERNAME || 'KamiloVelasquez';
 const GITHUB_PER_PAGE = 100;
 
 // Cache simple en memoria
@@ -84,7 +84,56 @@ router.get('/repos', async (req, res) => {
 
     const repos = await fetchGithubReposFromApi();
 
-    const filtered = repos.map(repo => ({
+    // Intentar extraer la primera imagen del README de cada repo
+    async function extractImageForRepo(repo) {
+      try {
+        const readmeRes = await fetch(`${GITHUB_API}/repos/${GITHUB_USERNAME}/${repo.name}/readme`, { headers });
+        if (!readmeRes.ok) return null;
+
+        const readmeJson = await readmeRes.json();
+        const encoded = readmeJson.content || '';
+        const decoded = Buffer.from(encoded, readmeJson.encoding || 'base64').toString('utf8');
+
+        // Buscar imágenes en formato Markdown: ![alt](url)
+        const mdImageMatch = decoded.match(/!\[[^\]]*\]\(([^)]+)\)/i);
+        if (mdImageMatch && mdImageMatch[1]) {
+          let url = mdImageMatch[1].trim();
+          // Eliminar posibles comillas
+          url = url.replace(/^"|"$/g, '').replace(/^'|'$/g, '');
+
+          // Si es ruta relativa, construir URL raw
+          if (!/^https?:\/\//i.test(url)) {
+            const branch = repo.default_branch || 'main';
+            url = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${repo.name}/${branch}/${url.replace(/^\.\//, '')}`;
+          }
+
+          return url;
+        }
+
+        // También buscar imágenes en HTML <img src="...">
+        const htmlImageMatch = decoded.match(/<img[^>]+src=["']?([^"'>\s]+)["']?[^>]*>/i);
+        if (htmlImageMatch && htmlImageMatch[1]) {
+          let url = htmlImageMatch[1].trim();
+          if (!/^https?:\/\//i.test(url)) {
+            const branch = repo.default_branch || 'main';
+            url = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${repo.name}/${branch}/${url.replace(/^\.\//, '')}`;
+          }
+          return url;
+        }
+
+        return null;
+      } catch (err) {
+        console.debug(`No se pudo extraer README para ${repo.name}:`, err.message);
+        return null;
+      }
+    }
+
+    const reposWithImages = await Promise.all(repos.map(async (r) => {
+      const image = await extractImageForRepo(r);
+      return { ...r, image_url: image || null, owner_avatar: r.owner?.avatar_url || null };
+    }));
+
+    const filtered = reposWithImages.map(repo => ({
       id: repo.id,
       name: repo.name,
       description: repo.description || generateRepoDescription(repo.name, repo.language),
@@ -94,6 +143,8 @@ router.get('/repos', async (req, res) => {
       forks_count: repo.forks_count,
       updated_at: repo.updated_at,
       topics: repo.topics || [],
+      image_url: repo.image_url,
+      owner_avatar: repo.owner_avatar,
     }));
 
     reposCache = filtered;
@@ -134,6 +185,41 @@ router.get('/profile', async (req, res) => {
   } catch (error) {
     console.error('Error fetching GitHub profile:', error.message);
     res.status(500).json({ error: 'Error al obtener perfil de GitHub' });
+  }
+});
+
+// GET /api/github/debug — información de depuración rápida
+router.get('/debug', async (req, res) => {
+  try {
+    const now = Date.now();
+    const usingCache = Boolean(reposCache && (now - cacheTimestamp) < CACHE_TTL);
+
+    let repoCount = 0;
+    let sample = [];
+
+    if (usingCache && Array.isArray(reposCache)) {
+      repoCount = reposCache.length;
+      sample = reposCache.slice(0, 5).map(r => r.name);
+    } else {
+      try {
+        const apiRepos = await fetchGithubReposFromApi();
+        repoCount = Array.isArray(apiRepos) ? apiRepos.length : 0;
+        sample = (Array.isArray(apiRepos) ? apiRepos.slice(0, 5).map(r => r.name) : []);
+      } catch (err) {
+        console.error('Debug fetch error:', err.message);
+        return res.status(500).json({ error: 'Error al obtener repos para debug' });
+      }
+    }
+
+    res.json({
+      username: GITHUB_USERNAME,
+      repoCount,
+      cached: usingCache,
+      sample,
+    });
+  } catch (error) {
+    console.error('Debug route error:', error.message);
+    res.status(500).json({ error: 'Error en ruta de depuración' });
   }
 });
 

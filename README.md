@@ -86,7 +86,7 @@ Ejemplo:
 ```env
 PORT=3001
 CLIENT_URL=http://localhost:5173
-GITHUB_USERNAME=kamilovelasquez
+GITHUB_USERNAME=KamiloVelasquez
 GITHUB_TOKEN=
 ```
 
