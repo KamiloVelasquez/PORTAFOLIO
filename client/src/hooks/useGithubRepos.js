@@ -1,6 +1,35 @@
 import { useState, useEffect } from 'react';
 import { fetchGithubRepos } from '../services/githubService';
 
+const DATA_LANGUAGES = [
+  'python',
+  'r',
+  'jupyter notebook',
+];
+
+const DATA_TOPICS = [
+  'data',
+  'analytics',
+  'power-bi',
+  'dashboard',
+  'machine-learning',
+  'ml',
+  'data-science',
+];
+
+function isDataRepository(repo) {
+  const language = (repo.language || '').toLowerCase();
+
+  const topics = (repo.topics || []).map((topic) =>
+    topic.toLowerCase()
+  );
+
+  return (
+    DATA_LANGUAGES.includes(language) ||
+    topics.some((topic) => DATA_TOPICS.includes(topic))
+  );
+}
+
 export function useGithubRepos() {
   const [repos, setRepos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,14 +41,24 @@ export function useGithubRepos() {
     async function loadRepos() {
       try {
         setLoading(true);
+        setError(null);
+
         const data = await fetchGithubRepos();
-        if (!cancelled) {
-          setRepos(data);
-          setError(null);
+
+        if (cancelled) {
+          return;
         }
+
+        setRepos(Array.isArray(data) ? data : []);
       } catch (err) {
+        console.error('Error cargando repositorios:', err);
+
         if (!cancelled) {
-          setError(err.message);
+          setRepos([]);
+          setError(
+            err?.message ||
+              'No fue posible cargar los repositorios de GitHub.'
+          );
         }
       } finally {
         if (!cancelled) {
@@ -30,24 +69,24 @@ export function useGithubRepos() {
 
     loadRepos();
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Separar repos por tipo (dev vs data)
-  const devRepos = repos.filter(r => {
-    const lang = (r.language || '').toLowerCase();
-    const topics = (r.topics || []).map(t => t.toLowerCase());
-    const isData = ['python', 'r', 'jupyter notebook'].includes(lang) ||
-      topics.some(t => ['data', 'analytics', 'power-bi', 'dashboard', 'machine-learning', 'ml', 'data-science'].includes(t));
-    return !isData;
-  });
+  const devRepos = repos.filter(
+    (repo) => !isDataRepository(repo)
+  );
 
-  const dataRepos = repos.filter(r => {
-    const lang = (r.language || '').toLowerCase();
-    const topics = (r.topics || []).map(t => t.toLowerCase());
-    return ['python', 'r', 'jupyter notebook'].includes(lang) ||
-      topics.some(t => ['data', 'analytics', 'power-bi', 'dashboard', 'machine-learning', 'ml', 'data-science'].includes(t));
-  });
+  const dataRepos = repos.filter(
+    (repo) => isDataRepository(repo)
+  );
 
-  return { repos, devRepos, dataRepos, loading, error };
+  return {
+    repos,
+    devRepos,
+    dataRepos,
+    loading,
+    error,
+  };
 }

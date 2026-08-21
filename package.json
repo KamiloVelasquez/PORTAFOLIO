@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Portafolio profesional de Camilo Velásquez — Full Stack Developer & Data Analyst",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
     "dev:client": "cd client && npm run dev",
@@ -10,6 +11,14 @@
     "build": "cd client && npm run build",
     "start": "cd server && npm start",
     "install:all": "cd client && npm install && cd ../server && npm install"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

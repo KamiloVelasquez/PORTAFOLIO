@@ -14,7 +14,7 @@ const responses = {
     ],
     technologies: [
       'Su stack principal incluye React, Node.js, Python, SQL y Power BI. Usa herramientas modernas para crear dashboards y automatizar reportes.',
-      'Camilo trabaja con tecnologías de frontend y backend, además de análisis de datos y visualización para entregar soluciones completas.',
+      'Camilo trabaja con React, Node.js, Python, SQL y Power BI para integrar frontend, backend y análisis de datos.',
     ],
     experience: [
       'Camilo es Full Stack Developer & Data Analyst. Une desarrollo de software con análisis de datos para entregar productos útiles y decisiones más inteligentes.',
@@ -52,7 +52,7 @@ const responses = {
     ],
     projects: [
       'Camilo builds web projects with React and Node.js, and also works on data solutions with Python and Power BI. Check the projects and dashboards sections for examples.',
-      'You’ll find frontend, backend and analytics work in the portfolio, each with a direct GitHub link.',
+      'You’ll find frontend, backend and analytics projects in the portfolio, each with a direct GitHub link.',
     ],
     technologies: [
       'His main stack includes React, Node.js, Python, SQL and Power BI. He also uses modern tools for dashboard creation and reporting automation.',

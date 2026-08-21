@@ -175,6 +175,20 @@ npm run start
 - Si ves un error de React faltante en el frontend, asegúrate de haber instalado `react` y `react-dom` en la carpeta `client`.
 - En Windows PowerShell, puede ser necesario permitir scripts de ejecución para npm si aparece un error relacionado con políticas de ejecución.
 
+## Despliegue en Vercel
+
+El proyecto incluye `vercel.json`: construye el frontend de Vite en `client/dist` y publica el backend Express como la función `/api`. No configures `server` ni `client` como *Root Directory*; importa la raíz del proyecto.
+
+En Vercel, define estas variables de entorno:
+
+```env
+GITHUB_USERNAME=KamiloVelasquez
+GITHUB_TOKEN=token_opcional_de_github
+CLIENT_URL=https://tu-dominio.vercel.app
+```
+
+Para producción, usa Node.js 22.12 o superior. No se debe subir `node_modules`, `client/dist` ni `server/.env`; el archivo `.env.example` sirve como plantilla local.
+
 ## Autor
 
 Camilo Velásquez
