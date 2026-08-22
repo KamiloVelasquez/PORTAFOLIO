@@ -1,8 +1,6 @@
-# Portafolio de Camilo Velásquez
+# 🚀 Camilo Velásquez | Full Stack Developer & Data Analyst Portfolio
 
 Portafolio profesional desarrollado con React + Vite en el frontend y Node.js + Express en el backend. El proyecto incluye una presentación personal, secciones de proyectos, integración con GitHub y un chatbot interactivo.
-
-# 🚀 Camilo Velásquez | Full Stack Developer & Data Analyst Portfolio
 
 🌐 **Live Demo:** https://portafoliocamilovelasquez.vercel.app/  
 💻 **Repository:** https://github.com/KamiloVelasquez/PORTAFOLIO 
