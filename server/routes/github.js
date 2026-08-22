@@ -3,7 +3,7 @@ import express from 'express';
 const router = express.Router();
 
 // ======================================================
-// CONFIGURACIÓN DE GITHUB
+// CONFIGURACIÓN
 // ======================================================
 
 const GITHUB_API = 'https://api.github.com';
@@ -13,15 +13,15 @@ const GITHUB_USERNAME =
 
 const GITHUB_PER_PAGE = 100;
 
-// Caché simple en memoria
+// Caché de 5 minutos
 let reposCache = null;
 let cacheTimestamp = 0;
 
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutos
+const CACHE_TTL = 5 * 60 * 1000;
 
 
 // ======================================================
-// HEADERS PARA GITHUB
+// HEADERS DE GITHUB
 // ======================================================
 
 function getGithubHeaders() {
@@ -31,7 +31,8 @@ function getGithubHeaders() {
   };
 
   if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    headers.Authorization =
+      `Bearer ${process.env.GITHUB_TOKEN}`;
   }
 
   return headers;
@@ -39,7 +40,7 @@ function getGithubHeaders() {
 
 
 // ======================================================
-// OBTENER TODOS LOS REPOSITORIOS
+// OBTENER REPOSITORIOS DE GITHUB
 // ======================================================
 
 async function fetchGithubReposFromApi() {
@@ -51,8 +52,10 @@ async function fetchGithubReposFromApi() {
   while (true) {
     const url =
       `${GITHUB_API}/users/${encodeURIComponent(GITHUB_USERNAME)}` +
-      `/repos?sort=updated&per_page=${GITHUB_PER_PAGE}` +
-      `&page=${page}&type=public`;
+      `/repos?sort=updated` +
+      `&per_page=${GITHUB_PER_PAGE}` +
+      `&page=${page}` +
+      `&type=public`;
 
     const response = await fetch(url, {
       headers,
@@ -62,14 +65,16 @@ async function fetchGithubReposFromApi() {
       const errorText = await response.text();
 
       throw new Error(
-        `GitHub API responded with ${response.status}: ${errorText}`
+        `GitHub API respondió ${response.status}: ${errorText}`
       );
     }
 
     const repos = await response.json();
 
     if (!Array.isArray(repos)) {
-      throw new Error('GitHub response was not an array');
+      throw new Error(
+        'La respuesta de GitHub no es un array'
+      );
     }
 
     allRepos = allRepos.concat(repos);
@@ -86,7 +91,7 @@ async function fetchGithubReposFromApi() {
 
 
 // ======================================================
-// DESCRIPCIONES AUTOMÁTICAS
+// DESCRIPCIONES PERSONALIZADAS
 // ======================================================
 
 function generateRepoDescription(name, language) {
@@ -141,26 +146,29 @@ function buildGithubImageUrl(repo, imageUrl) {
 
   let url = imageUrl.trim();
 
-  // Eliminar comillas
+  // Quitar comillas
   url = url.replace(/^["']|["']$/g, '');
 
-  // Si ya es una URL absoluta
+  // Si ya es una URL completa
   if (/^https?:\/\//i.test(url)) {
     return url;
   }
 
-  const branch = repo.default_branch || 'main';
+  // Rama principal
+  const branch =
+    repo.default_branch || 'main';
 
-  // Eliminar ./ del comienzo
+  // Limpiar rutas relativas
   url = url.replace(/^\.\/+/, '');
-
-  // Eliminar / inicial
   url = url.replace(/^\/+/, '');
 
-  // Convertir URL relativa a raw.githubusercontent.com
-  return `https://raw.githubusercontent.com/${encodeURIComponent(
-    GITHUB_USERNAME
-  )}/${encodeURIComponent(repo.name)}/${encodeURIComponent(branch)}/${url}`;
+  return (
+    `https://raw.githubusercontent.com/` +
+    `${encodeURIComponent(GITHUB_USERNAME)}/` +
+    `${encodeURIComponent(repo.name)}/` +
+    `${encodeURIComponent(branch)}/` +
+    url
+  );
 }
 
 
@@ -177,40 +185,47 @@ async function extractImageForRepo(repo) {
       `${encodeURIComponent(GITHUB_USERNAME)}/` +
       `${encodeURIComponent(repo.name)}/readme`;
 
-    const readmeResponse = await fetch(readmeUrl, {
-      headers,
-    });
+    const readmeResponse =
+      await fetch(readmeUrl, {
+        headers,
+      });
 
     if (!readmeResponse.ok) {
       return null;
     }
 
-    const readmeJson = await readmeResponse.json();
+    const readmeJson =
+      await readmeResponse.json();
 
-    const encoded = readmeJson.content || '';
+    const encoded =
+      readmeJson.content || '';
 
     if (!encoded) {
       return null;
     }
 
-    const decoded = Buffer.from(
-      encoded,
-      readmeJson.encoding || 'base64'
-    ).toString('utf8');
+    const decoded =
+      Buffer.from(
+        encoded,
+        readmeJson.encoding || 'base64'
+      ).toString('utf8');
 
 
     // ==================================================
-    // BUSCAR IMAGEN MARKDOWN
-    // Ejemplo:
-    // ![imagen](https://...)
+    // IMAGEN MARKDOWN
+    // ![imagen](imagen.png)
     // ==================================================
 
     const markdownImageRegex =
       /!\[[^\]]*\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/i;
 
-    const markdownMatch = decoded.match(markdownImageRegex);
+    const markdownMatch =
+      decoded.match(markdownImageRegex);
 
-    if (markdownMatch && markdownMatch[1]) {
+    if (
+      markdownMatch &&
+      markdownMatch[1]
+    ) {
       return buildGithubImageUrl(
         repo,
         markdownMatch[1]
@@ -219,17 +234,20 @@ async function extractImageForRepo(repo) {
 
 
     // ==================================================
-    // BUSCAR IMAGEN HTML
-    // Ejemplo:
+    // IMAGEN HTML
     // <img src="imagen.png">
     // ==================================================
 
     const htmlImageRegex =
       /<img[^>]+src=["']([^"']+)["']/i;
 
-    const htmlMatch = decoded.match(htmlImageRegex);
+    const htmlMatch =
+      decoded.match(htmlImageRegex);
 
-    if (htmlMatch && htmlMatch[1]) {
+    if (
+      htmlMatch &&
+      htmlMatch[1]
+    ) {
       return buildGithubImageUrl(
         repo,
         htmlMatch[1]
@@ -240,7 +258,7 @@ async function extractImageForRepo(repo) {
 
   } catch (error) {
     console.debug(
-      `No se pudo extraer README para ${repo.name}:`,
+      `No se pudo extraer README de ${repo.name}:`,
       error.message
     );
 
@@ -255,11 +273,12 @@ async function extractImageForRepo(repo) {
 
 router.get('/repos', async (req, res) => {
   try {
+
     const now = Date.now();
 
-    // ==================================================
-    // UTILIZAR CACHÉ
-    // ==================================================
+    // --------------------------------------------------
+    // USAR CACHÉ
+    // --------------------------------------------------
 
     if (
       reposCache &&
@@ -269,101 +288,132 @@ router.get('/repos', async (req, res) => {
     }
 
 
-    // ==================================================
+    // --------------------------------------------------
     // OBTENER REPOSITORIOS
-    // ==================================================
+    // --------------------------------------------------
 
-    const repos = await fetchGithubReposFromApi();
+    const repos =
+      await fetchGithubReposFromApi();
 
 
-    // ==================================================
-    // OBTENER IMÁGENES DE README
-    // ==================================================
+    // --------------------------------------------------
+    // OBTENER IMÁGENES
+    // --------------------------------------------------
 
-    const reposWithImages = await Promise.all(
-      repos.map(async (repo) => {
-        const image = await extractImageForRepo(repo);
+    const reposWithImages =
+      await Promise.all(
+        repos.map(async (repo) => {
+
+          const image =
+            await extractImageForRepo(repo);
+
+          return {
+            ...repo,
+
+            image_url:
+              image || null,
+
+            owner_avatar:
+              repo.owner?.avatar_url || null,
+          };
+        })
+      );
+
+
+    // --------------------------------------------------
+    // PREPARAR DATOS PARA EL FRONTEND
+    // --------------------------------------------------
+
+    const filtered =
+      reposWithImages.map((repo) => {
 
         return {
-          ...repo,
 
-          image_url: image || null,
+          id: repo.id,
+
+          name: repo.name,
+
+          description:
+            repo.description ||
+            generateRepoDescription(
+              repo.name,
+              repo.language
+            ),
+
+
+          // ==========================================
+          // URL DEL REPOSITORIO
+          // ==========================================
+
+          html_url:
+            repo.html_url,
+
+
+          // ==========================================
+          // URL DE LA DEMO / PÁGINA
+          // ==========================================
+
+          homepage:
+            repo.homepage || null,
+
+
+          // ==========================================
+          // INFORMACIÓN
+          // ==========================================
+
+          language:
+            repo.language,
+
+          stargazers_count:
+            repo.stargazers_count,
+
+          forks_count:
+            repo.forks_count,
+
+          updated_at:
+            repo.updated_at,
+
+          topics:
+            repo.topics || [],
+
+
+          // ==========================================
+          // IMÁGENES
+          // ==========================================
+
+          image_url:
+            repo.image_url,
 
           owner_avatar:
-            repo.owner?.avatar_url || null,
+            repo.owner_avatar,
+
+
+          // ==========================================
+          // RAMA
+          // ==========================================
+
+          default_branch:
+            repo.default_branch || 'main',
         };
-      })
-    );
+      });
 
 
-    // ==================================================
-    // PREPARAR RESPUESTA
-    // ==================================================
-
-    const filtered = reposWithImages.map((repo) => ({
-      id: repo.id,
-
-      name: repo.name,
-
-      description:
-        repo.description ||
-        generateRepoDescription(
-          repo.name,
-          repo.language
-        ),
-
-      // ================================================
-      // URL DEL REPOSITORIO
-      // ================================================
-
-      html_url: repo.html_url,
-
-      // ================================================
-      // URL DE LA PÁGINA / DEMO
-      // ================================================
-
-      homepage: repo.homepage || null,
-
-      language: repo.language,
-
-      stargazers_count:
-        repo.stargazers_count,
-
-      forks_count:
-        repo.forks_count,
-
-      updated_at:
-        repo.updated_at,
-
-      topics:
-        repo.topics || [],
-
-      image_url:
-        repo.image_url,
-
-      owner_avatar:
-        repo.owner_avatar,
-
-      default_branch:
-        repo.default_branch || 'main',
-    }));
-
-
-    // ==================================================
-    // GUARDAR EN CACHÉ
-    // ==================================================
+    // --------------------------------------------------
+    // GUARDAR CACHÉ
+    // --------------------------------------------------
 
     reposCache = filtered;
     cacheTimestamp = now;
 
 
-    // ==================================================
+    // --------------------------------------------------
     // RESPONDER
-    // ==================================================
+    // --------------------------------------------------
 
     return res.json(filtered);
 
   } catch (error) {
+
     console.error(
       'Error fetching GitHub repos:',
       error.message
@@ -382,33 +432,42 @@ router.get('/repos', async (req, res) => {
 // ======================================================
 
 router.get('/profile', async (req, res) => {
-  try {
-    const headers = getGithubHeaders();
 
-    const response = await fetch(
-      `${GITHUB_API}/users/${encodeURIComponent(
-        GITHUB_USERNAME
-      )}`,
-      {
-        headers,
-      }
-    );
+  try {
+
+    const headers =
+      getGithubHeaders();
+
+    const response =
+      await fetch(
+        `${GITHUB_API}/users/` +
+        `${encodeURIComponent(GITHUB_USERNAME)}`,
+        {
+          headers,
+        }
+      );
 
     if (!response.ok) {
-      const errorText = await response.text();
+
+      const errorText =
+        await response.text();
 
       throw new Error(
-        `GitHub API responded with ${response.status}: ${errorText}`
+        `GitHub API respondió ${response.status}: ${errorText}`
       );
     }
 
-    const profile = await response.json();
+    const profile =
+      await response.json();
 
 
     return res.json({
-      login: profile.login,
 
-      name: profile.name,
+      login:
+        profile.login,
+
+      name:
+        profile.name,
 
       avatar_url:
         profile.avatar_url,
@@ -424,9 +483,11 @@ router.get('/profile', async (req, res) => {
 
       html_url:
         profile.html_url,
+
     });
 
   } catch (error) {
+
     console.error(
       'Error fetching GitHub profile:',
       error.message
@@ -445,39 +506,39 @@ router.get('/profile', async (req, res) => {
 // ======================================================
 
 router.get('/debug', async (req, res) => {
-  try {
-    const now = Date.now();
 
-    const usingCache = Boolean(
-      reposCache &&
-      now - cacheTimestamp < CACHE_TTL
-    );
+  try {
+
+    const now =
+      Date.now();
+
+    const usingCache =
+      Boolean(
+        reposCache &&
+        now - cacheTimestamp < CACHE_TTL
+      );
 
     let repoCount = 0;
     let sample = [];
 
 
-    // ==================================================
-    // USAR CACHÉ
-    // ==================================================
-
     if (
       usingCache &&
       Array.isArray(reposCache)
     ) {
-      repoCount = reposCache.length;
 
-      sample = reposCache
-        .slice(0, 5)
-        .map((repo) => repo.name);
+      repoCount =
+        reposCache.length;
+
+      sample =
+        reposCache
+          .slice(0, 5)
+          .map((repo) => repo.name);
 
     } else {
 
-      // ================================================
-      // CONSULTAR GITHUB
-      // ================================================
-
       try {
+
         const apiRepos =
           await fetchGithubReposFromApi();
 
@@ -493,10 +554,11 @@ router.get('/debug', async (req, res) => {
                 .map((repo) => repo.name)
             : [];
 
-      } catch (err) {
+      } catch (error) {
+
         console.error(
           'Debug fetch error:',
-          err.message
+          error.message
         );
 
         return res.status(500).json({
@@ -508,6 +570,7 @@ router.get('/debug', async (req, res) => {
 
 
     return res.json({
+
       username:
         GITHUB_USERNAME,
 
@@ -517,9 +580,11 @@ router.get('/debug', async (req, res) => {
         usingCache,
 
       sample,
+
     });
 
   } catch (error) {
+
     console.error(
       'Debug route error:',
       error.message
@@ -532,9 +597,5 @@ router.get('/debug', async (req, res) => {
   }
 });
 
-
-// ======================================================
-// EXPORTAR ROUTER
-// ======================================================
 
 export default router;
