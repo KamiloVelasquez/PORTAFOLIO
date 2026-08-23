@@ -11,13 +11,13 @@ import '../../styles/data-theme.css';
 const dashboards = [
   {
     id: 1,
-    title: 'Dashboard ejecutivo',
+    title: 'Dashboard ejecutivo de RRHH',
     titleEn: 'Executive Dashboard',
     description: 'Vista consolidada de KPIs, rendimiento operativo y seguimiento de metas.',
     descriptionEn: 'Consolidated view of KPIs, operational performance and goal tracking.',
     icon: FaChartLine,
     tools: ['Power BI', 'SQL', 'DAX'],
-    repoUrl: 'https://github.com/KamiloVelasquez',
+    repoUrl: 'https://github.com/KamiloVelasquez/Dash-Recursos.git',
     color: '#7b2ff7',
   },
   {

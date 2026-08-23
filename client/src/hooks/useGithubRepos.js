@@ -51,10 +51,14 @@ export function useGithubRepos() {
 
         setRepos(Array.isArray(data) ? data : []);
       } catch (err) {
-        console.error('Error cargando repositorios:', err);
+        console.error(
+          'Error cargando repositorios:',
+          err
+        );
 
         if (!cancelled) {
           setRepos([]);
+
           setError(
             err?.message ||
               'No fue posible cargar los repositorios de GitHub.'
