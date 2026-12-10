@@ -17,7 +17,7 @@ import { useGithubRepos } from './hooks/useGithubRepos';
 
 function App() {
   const [showIntro, setShowIntro] = useState(true);
-  const { devRepos, loading, error } = useGithubRepos();
+  const { repos, loading, error } = useGithubRepos();
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
@@ -37,7 +37,7 @@ function App() {
             <Hero />
             <AmbientSwitch />
             <DevSection
-              repos={devRepos}
+              repos={repos}
               loading={loading}
               error={error}
             />

@@ -76,7 +76,7 @@ const featuredRepositories = [
   'DESARROLLO-DE-SOFTWARE-SEGURO',
 ];
 
-function getVisibleRepositories(repos) {
+function sortRepositories(repos) {
   const featuredOrder = new Map(
     featuredRepositories.map((name, index) => [
       name.toLowerCase(),
@@ -84,40 +84,29 @@ function getVisibleRepositories(repos) {
     ])
   );
 
-  return repos
-    .filter((repo) => {
-      const name = (repo.name || '').toLowerCase();
+  return [...repos].sort((a, b) => {
+    const aName = (a.name || '').toLowerCase();
+    const bName = (b.name || '').toLowerCase();
+    const aFeatured = featuredOrder.has(aName);
+    const bFeatured = featuredOrder.has(bName);
 
-      return (
-        name &&
-        name !== 'kamilovelasquez' &&
-        !repo.archived &&
-        !repo.fork
-      );
-    })
-    .sort((a, b) => {
-      const aName = (a.name || '').toLowerCase();
-      const bName = (b.name || '').toLowerCase();
-      const aFeatured = featuredOrder.has(aName);
-      const bFeatured = featuredOrder.has(bName);
+    if (aFeatured !== bFeatured) {
+      return aFeatured ? -1 : 1;
+    }
 
-      if (aFeatured !== bFeatured) {
-        return aFeatured ? -1 : 1;
-      }
+    if (aFeatured && bFeatured) {
+      return featuredOrder.get(aName) - featuredOrder.get(bName);
+    }
 
-      if (aFeatured && bFeatured) {
-        return featuredOrder.get(aName) - featuredOrder.get(bName);
-      }
+    const starsDifference =
+      (b.stargazers_count || 0) - (a.stargazers_count || 0);
 
-      const starsDifference =
-        (b.stargazers_count || 0) - (a.stargazers_count || 0);
+    if (starsDifference !== 0) {
+      return starsDifference;
+    }
 
-      if (starsDifference !== 0) {
-        return starsDifference;
-      }
-
-      return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
-    });
+    return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+  });
 }
 
 
@@ -190,7 +179,7 @@ function DevSection({
 }) {
 
   const { t } = useTranslation();
-  const visibleRepositories = getVisibleRepositories(repos);
+  const visibleRepositories = sortRepositories(repos);
 
 
   // ====================================================

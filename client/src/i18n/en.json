@@ -22,8 +22,8 @@
     "transition_text": "Exploring the other side..."
   },
   "dev_section": {
-    "title": "Development Projects",
-    "subtitle": "I build modern web applications with React, Node.js and scalable APIs focused on performance, quality and user experience.",
+    "title": "Projects & Repositories",
+    "subtitle": "Explore all my public GitHub repositories, from web applications to data analysis projects.",
     "view_repo": "View repository",
     "stars": "Stars",
     "forks": "Forks",
