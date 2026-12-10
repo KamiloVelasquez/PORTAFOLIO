@@ -89,6 +89,9 @@ export async function fetchGithubRepos() {
       fork:
         repo.fork || false,
 
+      private:
+        repo.private || false,
+
 
       // ==========================================
       // TOPICS

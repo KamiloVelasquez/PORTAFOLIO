@@ -364,8 +364,7 @@ function DevSection({
 
               <p className="text-secondary mb-4">
 
-                En este momento no fue posible obtener
-                la información desde GitHub.
+                {error}
 
               </p>
 
@@ -644,6 +643,12 @@ function DevSection({
                           )}
 
                         </div>
+
+                        {repo.private && (
+                          <span className="badge bg-secondary align-self-start mb-3">
+                            {t('dev_section.private_repo')}
+                          </span>
+                        )}
 
 
                         {/* ==================================

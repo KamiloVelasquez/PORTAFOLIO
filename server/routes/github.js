@@ -44,18 +44,47 @@ function getGithubHeaders() {
 // ======================================================
 
 async function fetchGithubReposFromApi() {
+  const token = process.env.GITHUB_TOKEN?.trim();
+
+  if (!token) {
+    const error = new Error(
+      'GITHUB_TOKEN no está configurado. Configura un token con permiso de lectura de metadatos para todos tus repositorios.'
+    );
+    error.statusCode = 503;
+    throw error;
+  }
+
   const headers = getGithubHeaders();
+  const accountResponse = await fetch(`${GITHUB_API}/user`, { headers });
+
+  if (!accountResponse.ok) {
+    throw new Error(
+      `No se pudo validar el token de GitHub (HTTP ${accountResponse.status}).`
+    );
+  }
+
+  const account = await accountResponse.json();
+
+  if (
+    account.login?.toLowerCase() !==
+    GITHUB_USERNAME.toLowerCase()
+  ) {
+    const error = new Error(
+      `GITHUB_TOKEN debe pertenecer a la cuenta ${GITHUB_USERNAME}.`
+    );
+    error.statusCode = 403;
+    throw error;
+  }
 
   let allRepos = [];
   let page = 1;
 
   while (true) {
     const url =
-      `${GITHUB_API}/users/${encodeURIComponent(GITHUB_USERNAME)}` +
-      `/repos?sort=updated` +
+      `${GITHUB_API}/user/repos?visibility=all` +
+      `&affiliation=owner&sort=updated` +
       `&per_page=${GITHUB_PER_PAGE}` +
-      `&page=${page}` +
-      `&type=public`;
+      `&page=${page}`;
 
     const response = await fetch(url, {
       headers,
@@ -177,6 +206,10 @@ function buildGithubImageUrl(repo, imageUrl) {
 // ======================================================
 
 async function extractImageForRepo(repo) {
+  if (repo.private) {
+    return null;
+  }
+
   try {
     const headers = getGithubHeaders();
 
@@ -273,6 +306,12 @@ async function extractImageForRepo(repo) {
 
 router.get('/repos', async (req, res) => {
   try {
+    if (!process.env.GITHUB_TOKEN?.trim()) {
+      return res.status(503).json({
+        error:
+          'GITHUB_TOKEN no está configurado. Configura un token con permiso de lectura de metadatos para todos tus repositorios.',
+      });
+    }
 
     const now = Date.now();
 
@@ -324,7 +363,7 @@ router.get('/repos', async (req, res) => {
     // PREPARAR DATOS PARA EL FRONTEND
     // --------------------------------------------------
 
-    const filtered =
+    const allRepositories =
       reposWithImages.map((repo) => {
 
         return {
@@ -376,6 +415,9 @@ router.get('/repos', async (req, res) => {
           fork:
             repo.fork || false,
 
+          private:
+            repo.private || false,
+
           updated_at:
             repo.updated_at,
 
@@ -408,7 +450,7 @@ router.get('/repos', async (req, res) => {
     // GUARDAR CACHÉ
     // --------------------------------------------------
 
-    reposCache = filtered;
+    reposCache = allRepositories;
     cacheTimestamp = now;
 
 
@@ -416,7 +458,7 @@ router.get('/repos', async (req, res) => {
     // RESPONDER
     // --------------------------------------------------
 
-    return res.json(filtered);
+    return res.json(allRepositories);
 
   } catch (error) {
 
@@ -425,9 +467,11 @@ router.get('/repos', async (req, res) => {
       error.message
     );
 
-    return res.status(500).json({
+    return res.status(error.statusCode || 502).json({
       error:
-        'Error al obtener repositorios de GitHub',
+        error.statusCode
+          ? error.message
+          : 'GitHub no pudo entregar el inventario completo de repositorios. Verifica los permisos del token.',
     });
   }
 });

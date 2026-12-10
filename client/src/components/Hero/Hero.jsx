@@ -26,69 +26,88 @@ function Hero() {
 
       <Container className="hero-container">
         <Row className="align-items-center justify-content-center min-vh-100">
-          <Col lg={10} xl={8} className="text-center">
-            {/* Greeting */}
-            <motion.p
-              className="hero-greeting"
-              initial={{ opacity: 0, y: 20 }}
+          <Col lg={11} xl={10}>
+            <motion.article
+              className="hero-profile"
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
             >
-              {t('hero.greeting')}
-            </motion.p>
-
-            {/* Name */}
-            <motion.h1
-              className="hero-name"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-            >
-              {t('hero.name')}
-            </motion.h1>
-
-            {/* Title */}
-            <motion.h2
-              className="hero-title"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-            >
-              <span className="gradient-text-dev">Full Stack Developer</span>
-              {' & '}
-              <span className="gradient-text-data">Data Analyst</span>
-            </motion.h2>
-
-            {/* Description */}
-            <motion.p
-              className="hero-description"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.8 }}
-            >
-              {t('hero.description')}
-            </motion.p>
-
-            {/* CTA Buttons */}
-            <motion.div
-              className="hero-buttons"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 1.0 }}
-            >
-              <button
-                className="hero-cta-primary"
-                onClick={scrollToProjects}
-                id="hero-cta-primary"
-              >
-                {t('hero.cta_primary')}
-              </button>
-              <GithubButton
-                variant="secondary"
-                label={t('hero.cta_secondary')}
-                url="https://github.com/KamiloVelasquez"
+              <img
+                className="hero-banner"
+                src="/images/linkedin-banner.png"
+                alt={t('hero.banner_alt')}
               />
-            </motion.div>
+
+              <div className="hero-profile-content">
+                <motion.img
+                  className="hero-profile-photo"
+                  src="/images/profile-photo.jpeg"
+                  alt={t('hero.photo_alt')}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: 0.4 }}
+                />
+
+                <div className="hero-profile-copy">
+                  <motion.p
+                    className="hero-greeting"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                  >
+                    {t('hero.greeting')}
+                  </motion.p>
+
+                  <motion.h1
+                    className="hero-name"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.4 }}
+                  >
+                    {t('hero.name')}
+                  </motion.h1>
+
+                  <motion.h2
+                    className="hero-title"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.5 }}
+                  >
+                    {t('hero.title')}
+                  </motion.h2>
+
+                  <motion.p
+                    className="hero-description"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.6 }}
+                  >
+                    {t('hero.description')}
+                  </motion.p>
+
+                  <motion.div
+                    className="hero-buttons"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.7 }}
+                  >
+                    <button
+                      className="hero-cta-primary"
+                      onClick={scrollToProjects}
+                      id="hero-cta-primary"
+                    >
+                      {t('hero.cta_primary')}
+                    </button>
+                    <GithubButton
+                      variant="secondary"
+                      label={t('hero.cta_secondary')}
+                      url="https://github.com/KamiloVelasquez"
+                    />
+                  </motion.div>
+                </div>
+              </div>
+            </motion.article>
 
             {/* Scroll indicator */}
             <motion.div

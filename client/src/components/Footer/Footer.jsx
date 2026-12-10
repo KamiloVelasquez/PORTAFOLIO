@@ -53,7 +53,7 @@ function Footer() {
 
           <Col md={4} className="text-center text-md-end">
             <p className="footer-text">
-              © {currentYear} Camilo Velásquez. {t('footer.rights')}
+              © {currentYear} Juan Camilo Velásquez. {t('footer.rights')}
             </p>
             <p className="footer-built">
               {t('footer.built_with').replace('❤️', '')} <FaHeart className="heart-icon" /> React

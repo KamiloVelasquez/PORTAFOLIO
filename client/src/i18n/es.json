@@ -1,9 +1,11 @@
 {
   "hero": {
     "greeting": "Hola, soy",
-    "name": "Camilo Velásquez",
-    "title": "Full Stack Developer & Data Analyst",
-    "description": "Combino desarrollo full stack, análisis de datos y visualización para convertir problemas complejos en experiencias digitales útiles y decisiones más inteligentes.",
+    "name": "Juan Camilo Velásquez",
+    "title": "Desarrollador de Software & Analista de Datos",
+    "description": "Desarrollador de software y analista de datos con más de 7 años de experiencia en entornos TI. Especializado en desarrollo backend, automatización y procesamiento de datos, con capacidad para construir soluciones end-to-end integrando desarrollo y analítica. Manejo Java, Spring Boot, Node.js, React y bases de datos SQL. Enfocado en soluciones escalables, optimización del rendimiento y toma de decisiones basada en datos; actualmente profundizo mi perfil analítico mientras culmino un programa especializado en Data Analytics.",
+    "banner_alt": "Banner profesional de Juan Camilo Velásquez sobre desarrollo de software y analítica de datos",
+    "photo_alt": "Retrato profesional de Juan Camilo Velásquez",
     "cta_primary": "Ver mis proyectos",
     "cta_secondary": "Explorar mi código"
   },
@@ -23,8 +25,9 @@
   },
   "dev_section": {
     "title": "Proyectos y repositorios",
-    "subtitle": "Explora todos mis repositorios públicos de GitHub, desde aplicaciones web hasta proyectos de análisis de datos.",
+    "subtitle": "Explora todos mis repositorios de GitHub, desde aplicaciones web hasta proyectos de análisis de datos.",
     "view_repo": "Ver repositorio",
+    "private_repo": "Privado",
     "stars": "Estrellas",
     "forks": "Forks",
     "updated": "Actualizado",

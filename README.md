@@ -1,4 +1,4 @@
-# 🚀 Camilo Velásquez | Full Stack Developer & Data Analyst Portfolio
+# 🚀 Juan Camilo Velásquez | Software Developer & Data Analyst Portfolio
 
 Portafolio profesional desarrollado con React + Vite en el frontend y Node.js + Express en el backend. El proyecto incluye una presentación personal, secciones de proyectos, integración con GitHub y un chatbot interactivo.
 
@@ -98,7 +98,9 @@ GITHUB_TOKEN=
 - `PORT`: Puerto donde escucha el backend
 - `CLIENT_URL`: URL permitida para peticiones CORS desde el frontend
 - `GITHUB_USERNAME`: Usuario de GitHub para consultar repositorios
-- `GITHUB_TOKEN`: Token opcional para aumentar límites de la API de GitHub
+- `GITHUB_TOKEN`: Obligatorio para consultar también repositorios privados. Usa un token fine-grained con acceso a todos tus repositorios y permiso `Metadata: Read-only`.
+
+El endpoint público del portafolio mostrará los nombres y metadatos básicos de los repositorios privados. No se publica su código. No guardes el token en el repositorio; configura el valor localmente en `server/.env` y como variable de entorno en Vercel.
 
 ## Ejecución del proyecto
 
@@ -168,7 +170,7 @@ npm run start
 ## Endpoints del backend
 
 - `GET /api/health`: Verifica que el backend esté activo
-- `GET /api/github/repos`: Obtiene repositorios públicos del usuario
+- `GET /api/github/repos`: Obtiene todos los repositorios propios públicos y privados; requiere `GITHUB_TOKEN`
 - `GET /api/github/profile`: Obtiene datos básicos del perfil de GitHub
 - `POST /api/chat`: Envía mensajes al chatbot
 
@@ -186,7 +188,7 @@ En Vercel, define estas variables de entorno:
 
 ```env
 GITHUB_USERNAME=KamiloVelasquez
-GITHUB_TOKEN=token_opcional_de_github
+GITHUB_TOKEN=token_fine_grained_con_metadata_read_only
 CLIENT_URL=https://tu-dominio.vercel.app
 ```
 
@@ -194,4 +196,4 @@ Para producción, usa Node.js 22.12 o superior. No se debe subir `node_modules`,
 
 ## Autor
 
-Camilo Velásquez
+Juan Camilo Velásquez

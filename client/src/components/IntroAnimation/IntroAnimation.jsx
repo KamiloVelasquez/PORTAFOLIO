@@ -53,7 +53,7 @@ function IntroAnimation({ onComplete }) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
                 >
-                  <h1 className="intro-name">Camilo Velásquez</h1>
+                  <h1 className="intro-name">Juan Camilo Velásquez</h1>
                   <p className="intro-title">{t('hero.title')}</p>
                 </motion.div>
               )}

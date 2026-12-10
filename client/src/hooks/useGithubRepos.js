@@ -60,7 +60,8 @@ export function useGithubRepos() {
           setRepos([]);
 
           setError(
-            err?.message ||
+            err?.response?.data?.error ||
+              err?.message ||
               'No fue posible cargar los repositorios de GitHub.'
           );
         }
