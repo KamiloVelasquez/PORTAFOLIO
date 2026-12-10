@@ -98,7 +98,7 @@ GITHUB_TOKEN=
 - `PORT`: Puerto donde escucha el backend
 - `CLIENT_URL`: URL permitida para peticiones CORS desde el frontend
 - `GITHUB_USERNAME`: Usuario de GitHub para consultar repositorios
-- `GITHUB_TOKEN`: Obligatorio para consultar también repositorios privados. Usa un token fine-grained con acceso a todos tus repositorios y permiso `Metadata: Read-only`.
+- `GITHUB_TOKEN`: Opcional para repositorios públicos; necesario para consultar privados. Usa un token fine-grained con acceso a todos tus repositorios y permiso `Metadata: Read-only`.
 
 El endpoint público del portafolio mostrará los nombres y metadatos básicos de los repositorios privados. No se publica su código. No guardes el token en el repositorio; configura el valor localmente en `server/.env` y como variable de entorno en Vercel.
 
@@ -170,7 +170,7 @@ npm run start
 ## Endpoints del backend
 
 - `GET /api/health`: Verifica que el backend esté activo
-- `GET /api/github/repos`: Obtiene todos los repositorios propios públicos y privados; requiere `GITHUB_TOKEN`
+- `GET /api/github/repos`: Obtiene todos los repositorios públicos; incluye privados si está configurado `GITHUB_TOKEN`
 - `GET /api/github/profile`: Obtiene datos básicos del perfil de GitHub
 - `POST /api/chat`: Envía mensajes al chatbot
 
@@ -188,7 +188,7 @@ En Vercel, define estas variables de entorno:
 
 ```env
 GITHUB_USERNAME=KamiloVelasquez
-GITHUB_TOKEN=token_fine_grained_con_metadata_read_only
+GITHUB_TOKEN=token_fine_grained_con_metadata_read_only_opcional_para_publicos
 CLIENT_URL=https://tu-dominio.vercel.app
 ```
 

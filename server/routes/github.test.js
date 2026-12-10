@@ -31,7 +31,7 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-function makeRepository(index) {
+function makeRepository(index, isPrivate = true) {
   return {
     id: index,
     name: `private-project-${index}`,
@@ -43,7 +43,7 @@ function makeRepository(index) {
     forks_count: 0,
     archived: false,
     fork: false,
-    private: true,
+    private: isPrivate,
     updated_at: '2026-12-01T00:00:00Z',
     topics: [],
     owner: { avatar_url: null },
@@ -51,17 +51,35 @@ function makeRepository(index) {
   };
 }
 
-test('requires a GitHub token instead of silently omitting private repositories', async () => {
+test('loads all public repositories without a token and reports public-only scope', async () => {
   const originalToken = process.env.GITHUB_TOKEN;
   delete process.env.GITHUB_TOKEN;
 
   try {
-    const response = await requestReposWithMock(() => {
-      throw new Error('GitHub must not be called without a token');
+    const response = await requestReposWithMock(async (input, options) => {
+      const url = new URL(input);
+      assert.equal(options.headers.Authorization, undefined);
+
+      if (url.pathname.includes('/readme')) {
+        return jsonResponse({}, 404);
+      }
+
+      assert.equal(
+        url.pathname,
+        '/users/KamiloVelasquez/repos'
+      );
+      assert.equal(url.searchParams.get('type'), 'public');
+      return jsonResponse([
+        makeRepository(1, false),
+        makeRepository(2, false),
+      ]);
     });
 
-    assert.equal(response.status, 503);
-    assert.match((await response.json()).error, /GITHUB_TOKEN/);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('x-repository-scope'), 'public');
+    const repositories = await response.json();
+    assert.equal(repositories.length, 2);
+    assert.equal(repositories[0].private, false);
   } finally {
     if (originalToken === undefined) {
       delete process.env.GITHUB_TOKEN;

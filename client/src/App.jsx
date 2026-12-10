@@ -17,7 +17,7 @@ import { useGithubRepos } from './hooks/useGithubRepos';
 
 function App() {
   const [showIntro, setShowIntro] = useState(true);
-  const { repos, loading, error } = useGithubRepos();
+  const { repos, loading, error, includesPrivate } = useGithubRepos();
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
@@ -40,6 +40,7 @@ function App() {
               repos={repos}
               loading={loading}
               error={error}
+              includesPrivate={includesPrivate}
             />
             <DataSection />
           </main>

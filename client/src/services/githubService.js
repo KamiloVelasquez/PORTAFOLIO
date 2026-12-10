@@ -15,7 +15,7 @@ const githubClient = axios.create({
 
 
 /**
- * Obtiene los repositorios públicos de GitHub.
+ * Obtiene repositorios de GitHub y detecta si se incluyeron los privados.
  */
 export async function fetchGithubRepos() {
   try {
@@ -29,7 +29,11 @@ export async function fetchGithubRepos() {
     }
 
 
-    return response.data.map((repo) => ({
+    return {
+      includesPrivate:
+        response.headers['x-repository-scope'] === 'all',
+
+      repos: response.data.map((repo) => ({
 
       // ==========================================
       // IDENTIFICACIÓN
@@ -128,7 +132,8 @@ export async function fetchGithubRepos() {
       default_branch:
         repo.default_branch || 'main',
 
-    }));
+      })),
+    };
 
   } catch (error) {
 

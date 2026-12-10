@@ -16,6 +16,7 @@ const GITHUB_PER_PAGE = 100;
 // Caché de 5 minutos
 let reposCache = null;
 let cacheTimestamp = 0;
+let reposCacheIncludesPrivate = false;
 
 const CACHE_TTL = 5 * 60 * 1000;
 
@@ -30,9 +31,11 @@ function getGithubHeaders() {
     'X-GitHub-Api-Version': '2022-11-28',
   };
 
-  if (process.env.GITHUB_TOKEN) {
+  const token = process.env.GITHUB_TOKEN?.trim();
+
+  if (token) {
     headers.Authorization =
-      `Bearer ${process.env.GITHUB_TOKEN}`;
+      `Bearer ${token}`;
   }
 
   return headers;
@@ -43,18 +46,7 @@ function getGithubHeaders() {
 // OBTENER REPOSITORIOS DE GITHUB
 // ======================================================
 
-async function fetchGithubReposFromApi() {
-  const token = process.env.GITHUB_TOKEN?.trim();
-
-  if (!token) {
-    const error = new Error(
-      'GITHUB_TOKEN no está configurado. Configura un token con permiso de lectura de metadatos para todos tus repositorios.'
-    );
-    error.statusCode = 503;
-    throw error;
-  }
-
-  const headers = getGithubHeaders();
+async function validateGithubToken(headers) {
   const accountResponse = await fetch(`${GITHUB_API}/user`, { headers });
 
   if (!accountResponse.ok) {
@@ -75,16 +67,21 @@ async function fetchGithubReposFromApi() {
     error.statusCode = 403;
     throw error;
   }
+}
+
+async function fetchGithubReposFromApi(headers, includesPrivate) {
 
   let allRepos = [];
   let page = 1;
 
   while (true) {
-    const url =
-      `${GITHUB_API}/user/repos?visibility=all` +
-      `&affiliation=owner&sort=updated` +
-      `&per_page=${GITHUB_PER_PAGE}` +
-      `&page=${page}`;
+    const url = includesPrivate
+      ? `${GITHUB_API}/user/repos?visibility=all` +
+        `&affiliation=owner&sort=updated` +
+        `&per_page=${GITHUB_PER_PAGE}&page=${page}`
+      : `${GITHUB_API}/users/${encodeURIComponent(GITHUB_USERNAME)}` +
+        `/repos?sort=updated&per_page=${GITHUB_PER_PAGE}` +
+        `&page=${page}&type=public`;
 
     const response = await fetch(url, {
       headers,
@@ -115,7 +112,7 @@ async function fetchGithubReposFromApi() {
     page += 1;
   }
 
-  return allRepos;
+  return { repos: allRepos, includesPrivate };
 }
 
 
@@ -304,26 +301,49 @@ async function extractImageForRepo(repo) {
 // GET /api/github/repos
 // ======================================================
 
+function sendRepositories(res, repositories, includesPrivate) {
+  res.set(
+    'X-Repository-Scope',
+    includesPrivate ? 'all' : 'public'
+  );
+  return res.json(repositories);
+}
+
 router.get('/repos', async (req, res) => {
   try {
-    if (!process.env.GITHUB_TOKEN?.trim()) {
-      return res.status(503).json({
-        error:
-          'GITHUB_TOKEN no está configurado. Configura un token con permiso de lectura de metadatos para todos tus repositorios.',
-      });
+    const includesPrivate = Boolean(
+      process.env.GITHUB_TOKEN?.trim()
+    );
+    const headers = getGithubHeaders();
+
+    if (includesPrivate) {
+      await validateGithubToken(headers);
     }
 
     const now = Date.now();
+    const cacheIsFresh =
+      reposCache && now - cacheTimestamp < CACHE_TTL;
 
     // --------------------------------------------------
     // USAR CACHÉ
     // --------------------------------------------------
 
-    if (
-      reposCache &&
-      now - cacheTimestamp < CACHE_TTL
-    ) {
-      return res.json(reposCache);
+    if (cacheIsFresh) {
+      if (includesPrivate && reposCacheIncludesPrivate) {
+        return sendRepositories(res, reposCache, true);
+      }
+
+      if (!includesPrivate && !reposCacheIncludesPrivate) {
+        return sendRepositories(res, reposCache, false);
+      }
+
+      if (!includesPrivate && reposCacheIncludesPrivate) {
+        return sendRepositories(
+          res,
+          reposCache.filter((repo) => !repo.private),
+          false
+        );
+      }
     }
 
 
@@ -331,8 +351,8 @@ router.get('/repos', async (req, res) => {
     // OBTENER REPOSITORIOS
     // --------------------------------------------------
 
-    const repos =
-      await fetchGithubReposFromApi();
+    const { repos } =
+      await fetchGithubReposFromApi(headers, includesPrivate);
 
 
     // --------------------------------------------------
@@ -452,13 +472,18 @@ router.get('/repos', async (req, res) => {
 
     reposCache = allRepositories;
     cacheTimestamp = now;
+    reposCacheIncludesPrivate = includesPrivate;
 
 
     // --------------------------------------------------
     // RESPONDER
     // --------------------------------------------------
 
-    return res.json(allRepositories);
+    return sendRepositories(
+      res,
+      allRepositories,
+      includesPrivate
+    );
 
   } catch (error) {
 

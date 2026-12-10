@@ -176,6 +176,7 @@ function DevSection({
   repos = [],
   loading = false,
   error = null,
+  includesPrivate = false,
 }) {
 
   const { t } = useTranslation();
@@ -293,6 +294,12 @@ function DevSection({
             {t('dev_section.subtitle')}
 
           </p>
+
+          {!loading && !error && !includesPrivate && (
+            <p className="small text-secondary mb-0">
+              {t('dev_section.public_only_notice')}
+            </p>
+          )}
 
         </motion.div>
 

@@ -26,6 +26,7 @@
   "dev_section": {
     "title": "Projects & Repositories",
     "subtitle": "Explore all my GitHub repositories, from web applications to data analysis projects.",
+    "public_only_notice": "Showing public repositories. Configure GITHUB_TOKEN on the server to include private ones.",
     "view_repo": "View repository",
     "private_repo": "Private",
     "stars": "Stars",

@@ -34,6 +34,7 @@ export function useGithubRepos() {
   const [repos, setRepos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [includesPrivate, setIncludesPrivate] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,13 +44,14 @@ export function useGithubRepos() {
         setLoading(true);
         setError(null);
 
-        const data = await fetchGithubRepos();
+        const result = await fetchGithubRepos();
 
         if (cancelled) {
           return;
         }
 
-        setRepos(Array.isArray(data) ? data : []);
+        setRepos(Array.isArray(result.repos) ? result.repos : []);
+        setIncludesPrivate(result.includesPrivate);
       } catch (err) {
         console.error(
           'Error cargando repositorios:',
@@ -58,6 +60,7 @@ export function useGithubRepos() {
 
         if (!cancelled) {
           setRepos([]);
+          setIncludesPrivate(false);
 
           setError(
             err?.response?.data?.error ||
@@ -91,6 +94,7 @@ export function useGithubRepos() {
     repos,
     devRepos,
     dataRepos,
+    includesPrivate,
     loading,
     error,
   };
