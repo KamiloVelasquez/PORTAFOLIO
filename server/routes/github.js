@@ -370,6 +370,12 @@ router.get('/repos', async (req, res) => {
           forks_count:
             repo.forks_count,
 
+          archived:
+            repo.archived || false,
+
+          fork:
+            repo.fork || false,
+
           updated_at:
             repo.updated_at,
 

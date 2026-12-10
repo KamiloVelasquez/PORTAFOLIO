@@ -83,6 +83,12 @@ export async function fetchGithubRepos() {
       updated_at:
         repo.updated_at || null,
 
+      archived:
+        repo.archived || false,
+
+      fork:
+        repo.fork || false,
+
 
       // ==========================================
       // TOPICS
@@ -140,7 +146,7 @@ export async function fetchGithubRepos() {
     }
 
 
-    return [];
+    throw error;
   }
 }
 

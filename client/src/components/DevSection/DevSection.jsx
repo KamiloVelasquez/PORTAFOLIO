@@ -55,13 +55,70 @@ const projectUrls = {
   'aerolinea-app':
     'https://aerolinea-app.vercel.app',
 
+  Aerolinea_MongoDB_V3:
+    'https://aerolinea-api.vercel.app',
+
   CrediSmart_React:
     'https://credi-smart-react.vercel.app',
 
-  cinema:
+  NODE_JS:
     'https://node-js-eight-omega.vercel.app/login',
 
 };
+
+const featuredRepositories = [
+  'aerolinea-app',
+  'Aerolinea_MongoDB_V3',
+  'CrediSmart_React',
+  'PORTAFOLIO',
+  'API_RESTfull',
+  'NODE_JS',
+  'DESARROLLO-DE-SOFTWARE-SEGURO',
+];
+
+function getVisibleRepositories(repos) {
+  const featuredOrder = new Map(
+    featuredRepositories.map((name, index) => [
+      name.toLowerCase(),
+      index,
+    ])
+  );
+
+  return repos
+    .filter((repo) => {
+      const name = (repo.name || '').toLowerCase();
+
+      return (
+        name &&
+        name !== 'kamilovelasquez' &&
+        !repo.archived &&
+        !repo.fork
+      );
+    })
+    .sort((a, b) => {
+      const aName = (a.name || '').toLowerCase();
+      const bName = (b.name || '').toLowerCase();
+      const aFeatured = featuredOrder.has(aName);
+      const bFeatured = featuredOrder.has(bName);
+
+      if (aFeatured !== bFeatured) {
+        return aFeatured ? -1 : 1;
+      }
+
+      if (aFeatured && bFeatured) {
+        return featuredOrder.get(aName) - featuredOrder.get(bName);
+      }
+
+      const starsDifference =
+        (b.stargazers_count || 0) - (a.stargazers_count || 0);
+
+      if (starsDifference !== 0) {
+        return starsDifference;
+      }
+
+      return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+    });
+}
 
 
 // ======================================================
@@ -133,6 +190,7 @@ function DevSection({
 }) {
 
   const { t } = useTranslation();
+  const visibleRepositories = getVisibleRepositories(repos);
 
 
   // ====================================================
@@ -353,7 +411,7 @@ function DevSection({
 
         {!loading &&
           !error &&
-          repos.length === 0 && (
+          visibleRepositories.length === 0 && (
 
             <motion.div
 
@@ -419,7 +477,7 @@ function DevSection({
 
         {!loading &&
           !error &&
-          repos.length > 0 && (
+          visibleRepositories.length > 0 && (
 
             <motion.div
 
@@ -438,7 +496,7 @@ function DevSection({
 
               <Row className="g-4">
 
-                {repos.map((repo) => {
+                {visibleRepositories.map((repo) => {
 
 
                   // ========================================
