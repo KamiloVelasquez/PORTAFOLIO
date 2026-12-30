@@ -3,7 +3,10 @@
     "greeting": "Hola, soy",
     "name": "Juan Camilo Velásquez",
     "title": "Desarrollador de Software & Analista de Datos",
-    "description": "Desarrollador de software y analista de datos con más de 7 años de experiencia en entornos TI. Especializado en desarrollo backend, automatización y procesamiento de datos, con capacidad para construir soluciones end-to-end integrando desarrollo y analítica. Manejo Java, Spring Boot, Node.js, React y bases de datos SQL. Enfocado en soluciones escalables, optimización del rendimiento y toma de decisiones basada en datos; actualmente profundizo mi perfil analítico mientras culmino un programa especializado en Data Analytics.",
+    "description": "Desarrollador de software y analista de datos con más de 7 años de experiencia en entornos TI.",
+    "description_short": "Creo soluciones full stack y convierto datos en decisiones claras, útiles y accionables.",
+    "proof_label": "Resumen profesional",
+    "proof": ["7+ años en TI", "Java · Spring · Node · React", "Python · SQL · Power BI"],
     "banner_alt": "Banner profesional de Juan Camilo Velásquez sobre desarrollo de software y analítica de datos",
     "photo_alt": "Retrato profesional de Juan Camilo Velásquez",
     "cta_primary": "Ver mis proyectos",
@@ -21,7 +24,8 @@
     "dev_subtitle": "Código, arquitectura y soluciones técnicas",
     "data_title": "Ambiente Data",
     "data_subtitle": "Análisis, visualización e insights",
-    "transition_text": "Explorando el otro lado..."
+    "transition_text": "Explorando el otro lado...",
+    "selector_label": "Elegir ambiente"
   },
   "dev_section": {
     "title": "Proyectos y repositorios",
@@ -32,21 +36,30 @@
     "stars": "Estrellas",
     "forks": "Forks",
     "updated": "Actualizado",
-    "no_repos": "Cargando repositorios..."
+    "no_repos": "Cargando repositorios...",
+    "search": "Buscar proyecto",
+    "filter_language": "Filtrar por lenguaje",
+    "all_languages": "Todos los lenguajes",
+    "show_all": "Ver todos los proyectos",
+    "no_results": "No hay proyectos que coincidan con los filtros."
   },
   "data_section": {
     "title": "Análisis de Datos & Dashboards",
     "subtitle": "Transformo datos en insights accionables con Power BI, SQL y Python para apoyar decisiones de negocio.",
     "view_dashboard": "Ver dashboard",
     "view_repo": "Ver repositorio",
-    "related_repo": "Repositorio relacionado"
+    "related_repo": "Repositorio relacionado",
+    "coming_soon": "Repositorio próximamente"
   },
   "chatbot": {
     "title": "Asistente Virtual",
     "placeholder": "Escribe tu mensaje...",
     "send": "Enviar",
     "greeting": "¡Hola! 👋 Soy el asistente de Camilo. Puedo hablarte sobre su experiencia, stack tecnológico y proyectos.",
-    "error": "Hubo un error. Intenta de nuevo."
+    "error": "Hubo un error. Intenta de nuevo.",
+    "status": "Disponible",
+    "open": "Abrir asistente",
+    "close": "Cerrar asistente"
   },
   "footer": {
     "rights": "Todos los derechos reservados.",
@@ -54,6 +67,7 @@
   },
   "intro": {
     "welcome": "Bienvenido",
-    "loading": "Cargando experiencia..."
+    "loading": "Cargando experiencia...",
+    "skip": "Saltar intro"
   }
 }

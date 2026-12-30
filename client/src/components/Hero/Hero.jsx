@@ -8,6 +8,7 @@ import './Hero.css';
 
 function Hero() {
   const { t } = useTranslation();
+  const proofItems = t('hero.proof', { returnObjects: true });
 
   const scrollToProjects = () => {
     const el = document.getElementById('dev-section');
@@ -83,8 +84,14 @@ function Hero() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.6 }}
                   >
-                    {t('hero.description')}
+                    {t('hero.description_short')}
                   </motion.p>
+
+                  <div className="hero-proof" aria-label={t('hero.proof_label')}>
+                    {(Array.isArray(proofItems) ? proofItems : []).map((item) => (
+                      <span key={item}>{item}</span>
+                    ))}
+                  </div>
 
                   <motion.div
                     className="hero-buttons"

@@ -66,6 +66,20 @@
   animation: gradientShift 2s linear infinite;
 }
 
+.intro-skip {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(10, 14, 23, 0.8);
+  color: #e2e8f0;
+  cursor: pointer;
+  z-index: 3;
+}
+
 /* Particles */
 .intro-particles {
   position: absolute;

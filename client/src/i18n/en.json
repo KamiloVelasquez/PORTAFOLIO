@@ -3,7 +3,10 @@
     "greeting": "Hi, I'm",
     "name": "Juan Camilo Velásquez",
     "title": "Software Developer & Data Analyst",
-    "description": "Software developer and data analyst with over 7 years of experience in IT environments. Specialized in backend development, automation, and data processing, with the ability to build end-to-end solutions that combine software development and analytics. Skilled in Java, Spring Boot, Node.js, React, and SQL databases. Focused on scalable solutions, performance optimization, and data-driven decision-making; currently deepening my analytical profile while completing a specialized Data Analytics program.",
+    "description": "Software developer and data analyst with over 7 years of experience in IT environments.",
+    "description_short": "I build full stack solutions and turn data into clear, useful, actionable decisions.",
+    "proof_label": "Professional summary",
+    "proof": ["7+ years in IT", "Java · Spring · Node · React", "Python · SQL · Power BI"],
     "banner_alt": "Professional banner for Juan Camilo Velásquez featuring software development and data analytics",
     "photo_alt": "Professional portrait of Juan Camilo Velásquez",
     "cta_primary": "View my projects",
@@ -21,7 +24,8 @@
     "dev_subtitle": "Code, architecture and technical solutions",
     "data_title": "Data Environment",
     "data_subtitle": "Analysis, visualization and insights",
-    "transition_text": "Exploring the other side..."
+    "transition_text": "Exploring the other side...",
+    "selector_label": "Choose environment"
   },
   "dev_section": {
     "title": "Projects & Repositories",
@@ -32,21 +36,30 @@
     "stars": "Stars",
     "forks": "Forks",
     "updated": "Updated",
-    "no_repos": "Loading repositories..."
+    "no_repos": "Loading repositories...",
+    "search": "Search project",
+    "filter_language": "Filter by language",
+    "all_languages": "All languages",
+    "show_all": "View all projects",
+    "no_results": "No projects match the current filters."
   },
   "data_section": {
     "title": "Data Analysis & Dashboards",
     "subtitle": "I turn data into actionable insights with Power BI, SQL and Python to support business decisions.",
     "view_dashboard": "View dashboard",
     "view_repo": "View repository",
-    "related_repo": "Related repository"
+    "related_repo": "Related repository",
+    "coming_soon": "Repository coming soon"
   },
   "chatbot": {
     "title": "Virtual Assistant",
     "placeholder": "Type your message...",
     "send": "Send",
     "greeting": "Hello! 👋 I’m Camilo's assistant. I can talk about his experience, tech stack and projects.",
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "status": "Available",
+    "open": "Open assistant",
+    "close": "Close assistant"
   },
   "footer": {
     "rights": "All rights reserved.",
@@ -54,6 +67,7 @@
   },
   "intro": {
     "welcome": "Welcome",
-    "loading": "Loading experience..."
+    "loading": "Loading experience...",
+    "skip": "Skip intro"
   }
 }

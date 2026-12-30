@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 
@@ -180,7 +181,34 @@ function DevSection({
 }) {
 
   const { t } = useTranslation();
-  const visibleRepositories = sortRepositories(repos);
+  const [query, setQuery] = useState('');
+  const [language, setLanguage] = useState('all');
+  const [showAll, setShowAll] = useState(false);
+  const sortedRepositories = useMemo(
+    () => sortRepositories(repos),
+    [repos]
+  );
+  const languages = useMemo(
+    () =>
+      [...new Set(sortedRepositories.map((repo) => repo.language).filter(Boolean))]
+        .sort(),
+    [sortedRepositories]
+  );
+  const filteredRepositories = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+    return sortedRepositories.filter((repo) => {
+      const matchesLanguage =
+        language === 'all' || repo.language === language;
+      const matchesQuery =
+        !normalizedQuery ||
+        repo.name?.toLowerCase().includes(normalizedQuery) ||
+        repo.description?.toLowerCase().includes(normalizedQuery);
+      return matchesLanguage && matchesQuery;
+    });
+  }, [sortedRepositories, query, language]);
+  const visibleRepositories = showAll
+    ? filteredRepositories
+    : filteredRepositories.slice(0, 6);
 
 
   // ====================================================
@@ -406,7 +434,7 @@ function DevSection({
 
         {!loading &&
           !error &&
-          visibleRepositories.length === 0 && (
+          sortedRepositories.length === 0 && (
 
             <motion.div
 
@@ -472,7 +500,7 @@ function DevSection({
 
         {!loading &&
           !error &&
-          visibleRepositories.length > 0 && (
+          sortedRepositories.length > 0 && (
 
             <motion.div
 
@@ -488,6 +516,25 @@ function DevSection({
               }}
 
             >
+              <div className="dev-controls mb-4">
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={t('dev_section.search')}
+                  aria-label={t('dev_section.search')}
+                />
+                <select
+                  value={language}
+                  onChange={(event) => setLanguage(event.target.value)}
+                  aria-label={t('dev_section.filter_language')}
+                >
+                  <option value="all">{t('dev_section.all_languages')}</option>
+                  {languages.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
+                </select>
+              </div>
 
               <Row className="g-4">
 
@@ -879,6 +926,22 @@ function DevSection({
                 })}
 
               </Row>
+              {visibleRepositories.length === 0 && (
+                <div className="text-center text-secondary py-4">
+                  {t('dev_section.no_results')}
+                </div>
+              )}
+              {!showAll && filteredRepositories.length > 6 && (
+                <div className="text-center mt-4">
+                  <button
+                    type="button"
+                    className="btn btn-outline-info"
+                    onClick={() => setShowAll(true)}
+                  >
+                    {t('dev_section.show_all')}
+                  </button>
+                </div>
+              )}
 
             </motion.div>
 

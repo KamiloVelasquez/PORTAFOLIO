@@ -141,6 +141,23 @@
   line-height: 1.75;
 }
 
+.hero-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -10px 0 24px;
+}
+
+.hero-proof span {
+  padding: 6px 10px;
+  border: 1px solid rgba(6, 214, 160, 0.25);
+  border-radius: 999px;
+  color: #a7f3d0;
+  background: rgba(6, 214, 160, 0.08);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 /* ---------- Buttons ---------- */
 .hero-buttons {
   display: flex;
@@ -148,6 +165,10 @@
   justify-content: flex-start;
   align-items: center;
   flex-wrap: wrap;
+}
+
+.hero-proof {
+  justify-content: center;
 }
 
 .hero-cta-primary {

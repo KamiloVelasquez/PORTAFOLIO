@@ -12,6 +12,7 @@ function ChatWidget() {
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
@@ -26,6 +27,17 @@ function ChatWidget() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    inputRef.current?.focus();
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [isOpen]);
 
   const suggestionPrompts = i18n.language === 'en'
     ? ['Show me your projects', 'What technologies do you use?', 'How can I contact you?']
@@ -81,6 +93,9 @@ function ChatWidget() {
         {isOpen && (
           <motion.div
             className="chatbot-window"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('chatbot.title')}
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -91,12 +106,12 @@ function ChatWidget() {
               <div className="avatar">🤖</div>
               <div>
                 <h6>{t('chatbot.title')}</h6>
-                <span className="status">● Online</span>
+                <span className="status">● {t('chatbot.status')}</span>
               </div>
             </div>
 
             {/* Messages */}
-            <div className="chatbot-messages">
+            <div className="chatbot-messages" aria-live="polite">
               {messages.map((msg) => (
                 <div key={msg.id} className={`chat-message ${msg.sender}`}>
                   {msg.text}
@@ -121,6 +136,7 @@ function ChatWidget() {
             {/* Input */}
             <div className="chatbot-input">
               <input
+                ref={inputRef}
                 type="text"
                 placeholder={t('chatbot.placeholder')}
                 value={input}
@@ -128,7 +144,11 @@ function ChatWidget() {
                 onKeyDown={handleKeyDown}
                 id="chatbot-input-field"
               />
-              <button onClick={() => handleSend()} disabled={!input.trim()} aria-label="Send">
+              <button
+                onClick={() => handleSend()}
+                disabled={!input.trim()}
+                aria-label={t('chatbot.send')}
+              >
                 <FaPaperPlane />
               </button>
             </div>
@@ -142,7 +162,11 @@ function ChatWidget() {
         onClick={() => setIsOpen(!isOpen)}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        aria-label="Toggle chatbot"
+        aria-label={
+          isOpen
+            ? t('chatbot.close')
+            : t('chatbot.open')
+        }
         id="chatbot-toggle"
       >
         {isOpen ? <FaTimes /> : <FaCommentDots />}

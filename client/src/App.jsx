@@ -16,10 +16,14 @@ import Footer from './components/Footer/Footer';
 import { useGithubRepos } from './hooks/useGithubRepos';
 
 function App() {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(() =>
+    typeof window === 'undefined' ||
+    window.sessionStorage.getItem('portfolio-intro-seen') !== 'true'
+  );
   const { repos, loading, error, includesPrivate } = useGithubRepos();
 
   const handleIntroComplete = useCallback(() => {
+    window.sessionStorage.setItem('portfolio-intro-seen', 'true');
     setShowIntro(false);
   }, []);
 

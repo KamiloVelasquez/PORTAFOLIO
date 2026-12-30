@@ -1,4 +1,5 @@
 import express from 'express';
+import { CAMILO_AGENT_PROMPT } from '../prompts/camilo-agent.js';
 
 const router = express.Router();
 
@@ -165,34 +166,129 @@ export function buildReply(message, lang = 'es') {
     return `${baseReply}\n\n${suggestion}`;
   }
 
+  function parseGeminiText(text) {
+    const cleaned = text
+      .trim()
+      .replace(/^```(?:json)?/i, '')
+      .replace(/```$/, '')
+      .trim();
+
+    try {
+      return JSON.parse(cleaned);
+    } catch {
+      const error = new Error(
+        'Gemini devolvió JSON inválido.'
+      );
+      error.statusCode = 502;
+      throw error;
+    }
+  }
+
+  async function requestGeminiReply(message, lang) {
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    const model = process.env.GEMINI_MODEL?.trim();
+
+    if (!apiKey || !model) {
+      const error = new Error(
+        'GEMINI_API_KEY y GEMINI_MODEL son requeridos.'
+      );
+      error.statusCode = 503;
+      throw error;
+    }
+
+    const endpoint =
+      `https://generativelanguage.googleapis.com/v1beta/models/` +
+      `${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: CAMILO_AGENT_PROMPT }],
+        },
+        contents: [{
+          role: 'user',
+          parts: [{
+            text:
+              `Idioma: ${lang === 'en' ? 'English' : 'Español'}\n` +
+              `Mensaje del usuario: ${message}`,
+          }],
+        }],
+        generationConfig: {
+          temperature: 0.4,
+          responseMimeType: 'application/json',
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      const error = new Error(
+        `Gemini respondió ${response.status}: ${errorText}`
+      );
+      error.statusCode = 502;
+      throw error;
+    }
+
+    const data = await response.json();
+    const text =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((part) => part.text || '')
+        .join('')
+        .trim();
+
+    if (!text) {
+      const error = new Error(
+        'Gemini no devolvió contenido.'
+      );
+      error.statusCode = 502;
+      throw error;
+    }
+
+    return parseGeminiText(text);
+  }
+
   return baseReply;
 }
 
 router.post('/', (req, res) => {
-  try {
-    const { message, lang = 'es' } = req.body;
+  void (async () => {
+    try {
+      const { message, lang = 'es' } = req.body;
 
-    if (!message || typeof message !== 'string') {
-      return res.status(400).json({ error: 'Mensaje requerido' });
-    }
+      if (!message || typeof message !== 'string') {
+        return res.status(400).json({ error: 'Mensaje requerido' });
+      }
 
-    const sanitized = message.trim().slice(0, 500);
-    const intent = detectIntent(sanitized);
-    const language = lang === 'en' ? 'en' : 'es';
-    const reply = buildReply(sanitized, language);
+      const sanitized = message.trim().slice(0, 500);
+      const language = lang === 'en' ? 'en' : 'es';
+      const result = await requestGeminiReply(sanitized, language);
 
-    setTimeout(() => {
-      res.json({
-        reply,
-        intent,
+      return res.json({
+        reply: result.reply,
+        intent: result.intent || detectIntent(sanitized),
+        lead: result.lead || {
+          capture: false,
+          fields: [],
+        },
+        suggested_actions: Array.isArray(result.suggested_actions)
+          ? result.suggested_actions
+          : [],
         timestamp: new Date().toISOString(),
       });
-    }, 250 + Math.random() * 400);
-
-  } catch (error) {
-    console.error('Chat error:', error.message);
-    res.status(500).json({ error: 'Error en el chatbot' });
-  }
+    } catch (error) {
+      console.error('Chat error:', error.message);
+      return res.status(error.statusCode || 500).json({
+        error:
+          error.statusCode === 503
+            ? 'El agente IA no está configurado.'
+            : 'No fue posible procesar el mensaje.',
+      });
+    }
+  })();
 });
 
 export default router;

@@ -78,6 +78,33 @@
   font-family: 'JetBrains Mono', monospace;
 }
 
+.ambient-selector {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  margin-top: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(10, 14, 23, 0.75);
+  z-index: 2;
+}
+
+.ambient-selector button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #a0aec0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ambient-selector button.active {
+  background: linear-gradient(135deg, #06d6a0, #118ab2);
+  color: #07110f;
+}
+
 @media (max-width: 768px) {
   .ambient-content {
     flex-direction: column;
@@ -92,5 +119,14 @@
 
   .ambient-side h3 {
     font-size: 1.3rem;
+  }
+
+  .ambient-selector {
+    width: 100%;
+  }
+
+  .ambient-selector button {
+    flex: 1;
+    padding: 0 10px;
   }
 }

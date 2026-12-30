@@ -1,20 +1,26 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import './IntroAnimation.css';
 
 function IntroAnimation({ onComplete }) {
   const { t } = useTranslation();
   const [phase, setPhase] = useState(0); // 0: logo, 1: text, 2: exit
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (shouldReduceMotion) {
+      onComplete();
+      return;
+    }
+
     const timers = [
       setTimeout(() => setPhase(1), 800),
       setTimeout(() => setPhase(2), 2200),
       setTimeout(() => onComplete(), 2800),
     ];
     return () => timers.forEach(clearTimeout);
-  }, [onComplete]);
+  }, [onComplete, shouldReduceMotion]);
 
   return (
     <AnimatePresence>
@@ -68,9 +74,17 @@ function IntroAnimation({ onComplete }) {
             />
           </div>
 
+          <button
+            type="button"
+            className="intro-skip"
+            onClick={onComplete}
+          >
+            {t('intro.skip')}
+          </button>
+
           {/* Background particles */}
           <div className="intro-particles">
-            {[...Array(20)].map((_, i) => (
+            {!shouldReduceMotion && [...Array(20)].map((_, i) => (
               <motion.div
                 key={i}
                 className="intro-particle"

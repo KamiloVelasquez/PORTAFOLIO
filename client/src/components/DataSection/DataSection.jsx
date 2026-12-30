@@ -28,7 +28,7 @@ const dashboards = [
     descriptionEn: 'Segmentation, user behavior and improvement opportunities using real data.',
     icon: FaChartBar,
     tools: ['Python', 'Pandas', 'Matplotlib'],
-    repoUrl: 'https://github.com/KamiloVelasquez',
+    repoUrl: null,
     color: '#e040fb',
   },
   {
@@ -39,7 +39,7 @@ const dashboards = [
     descriptionEn: 'Automated reporting workflows to save time and improve traceability.',
     icon: FaChartPie,
     tools: ['Python', 'SQL', 'Power BI'],
-    repoUrl: 'https://github.com/KamiloVelasquez',
+    repoUrl: null,
     color: '#ffd166',
   },
 ];
@@ -123,7 +123,16 @@ function DataSection() {
                         <FaGithub className="me-1" />
                         {t('data_section.related_repo')}
                       </span>
-                      <GithubIconButton url={dash.repoUrl} label={t('data_section.view_repo')} />
+                      {dash.repoUrl ? (
+                        <GithubIconButton
+                          url={dash.repoUrl}
+                          label={t('data_section.view_repo')}
+                        />
+                      ) : (
+                        <span className="text-secondary">
+                          {t('data_section.coming_soon')}
+                        </span>
+                      )}
                     </div>
                   </motion.div>
                 </Col>
